@@ -1,0 +1,292 @@
+/* Gamification Styles */
+
+/* Classroom View Layout */
+.classroom-container {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 2rem;
+    height: calc(100vh - 100px);
+}
+
+.students-section {
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+.leaderboard-section {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    height: fit-content;
+    max-height: 100%;
+    overflow-y: auto;
+}
+
+/* Student Profile Cards */
+.students-grid-gamified {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.student-profile-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 1px solid #f0f0f0;
+}
+
+.student-profile-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.header-info h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #1f2937;
+}
+
+.level-pill {
+    background: #e0f2fe;
+    color: #0284c7;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* XP Progress Bar */
+.xp-progress-container {
+    margin-bottom: 1.25rem;
+}
+
+.xp-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-top: 4px;
+}
+
+.progress-bar-bg {
+    height: 8px;
+    background: #f3f4f6;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+    border-radius: 4px;
+    transition: width 0.5s ease-out;
+}
+
+/* Stats Row */
+.stats-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat .icon {
+    font-size: 1.2rem;
+    margin-bottom: 2px;
+}
+
+.stat .value {
+    font-weight: 700;
+    color: #111827;
+    font-size: 0.9rem;
+}
+
+.stat .label {
+    font-size: 0.7rem;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Badges Row */
+.badges-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    min-height: 2rem;
+}
+
+.badge-icon {
+    font-size: 1.5rem;
+    background: #fdf2f8;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: help;
+    transition: transform 0.2s;
+}
+
+.badge-icon:hover {
+    transform: scale(1.2) rotate(10deg);
+}
+
+.more-badges {
+    font-size: 0.8rem;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    background: #f3f4f6;
+    padding: 0 8px;
+    border-radius: 12px;
+}
+
+/* Leaderboard */
+.leaderboard-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.leaderboard-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    border-radius: 8px;
+    background: #f9fafb;
+    transition: background 0.2s;
+}
+
+.leaderboard-item:hover {
+    background: #f3f4f6;
+}
+
+.leaderboard-item.rank-1 {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+}
+
+.leaderboard-item.rank-2 {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.leaderboard-item.rank-3 {
+    background: #fff7ed;
+    border: 1px solid #fdba74;
+}
+
+.rank-icon {
+    width: 30px;
+    font-weight: 700;
+    text-align: center;
+    margin-right: 0.75rem;
+    color: #6b7280;
+}
+
+.leaderboard-item.rank-1 .rank-icon {
+    font-size: 1.5rem;
+}
+
+.leaderboard-item.rank-2 .rank-icon {
+    font-size: 1.3rem;
+}
+
+.leaderboard-item.rank-3 .rank-icon {
+    font-size: 1.2rem;
+}
+
+.leaderboard-item .student-info {
+    flex: 1;
+}
+
+.leaderboard-item .name {
+    font-weight: 500;
+    color: #1f2937;
+    font-size: 0.9rem;
+}
+
+.leaderboard-item .level-badge {
+    font-size: 0.7rem;
+    color: #6b7280;
+}
+
+.leaderboard-item .xp-stat {
+    text-align: right;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #4b5563;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.streak-flame {
+    font-size: 0.75rem;
+    color: #ef4444;
+}
+
+/* Animations */
+@keyframes levelUpPop {
+    0% {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+
+    50% {
+        transform: scale(1.2);
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.level-up-modal-content {
+    text-align: center;
+    background: linear-gradient(135deg, #4f46e5, #9333ea);
+    color: white;
+}
+
+.level-up-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    animation: levelUpPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.level-up-text {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+}
+
+.badge-unlock-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    margin-top: 1rem;
+}

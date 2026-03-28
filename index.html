@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomeworkScan Pro - 智能批改作業</title>
+    <meta name="description"
+        content="使用網路攝影機拍攝學生作業，透過 OCR 提取答案，並匯出至 Excel 輕鬆評分。">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- 側邊導航欄 -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">📝</div>
+                <span class="logo-text">HomeworkScan Pro</span>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" data-view="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span>儀表板</span>
+                </button>
+                <button class="nav-item" data-view="capture">
+                    <span class="nav-icon">📷</span>
+                    <span>拍攝</span>
+                </button>
+                <button class="nav-item" data-view="review">
+                    <span class="nav-icon">✏️</span>
+                    <span>檢閱與編輯</span>
+                </button>
+                <button class="nav-item" data-view="export">
+                    <span class="nav-icon">📁</span>
+                    <span>匯出</span>
+                </button>
+                <button class="nav-item" data-view="students">
+                    <span class="nav-icon">👥</span>
+                    <span>學生</span>
+                </button>
+                <button class="nav-item" data-view="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span>設定</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="session-info">
+                    <span class="session-label">當前課節</span>
+                    <span class="session-name" id="currentSessionName">未選課節</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 主要內容區 -->
+        <main class="main-content">
+            <!-- 儀表板 -->
+            <section id="dashboardView" class="view active">
+                <header class="view-header">
+                    <h1>儀表板</h1>
+                    <button class="btn btn-primary" onclick="app.startNewSession()">
+                        <span>➕</span> 新增課節
+                    </button>
+                </header>
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">📄</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="totalCaptures">0</span>
+                            <span class="stat-label">總拍攝數</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👨‍🎓</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="totalStudents">0</span>
+                            <span class="stat-label">學生人數</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="totalSessions">0</span>
+                            <span class="stat-label">課節數</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="processedToday">0</span>
+                            <span class="stat-label">今日處理</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="recent-section">
+                    <h2>最近課節</h2>
+                    <div class="sessions-list" id="recentSessions">
+                        <div class="empty-state">
+                            <span class="empty-icon">📋</span>
+                            <p>尚無課節。建立新課節以開始拍攝作業。</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 拍攝 -->
+            <section id="captureView" class="view">
+                <header class="view-header">
+                    <h1>拍攝作業</h1>
+                    <div class="header-actions">
+                        <select id="studentSelect" class="select-input"
+                            title="留空以從作業自動偵測">
+                            <option value="">自動從作業偵測...</option>
+                        </select>
+                        <button class="btn btn-secondary" onclick="app.showAddStudentModal()">
+                            <span>➕</span> 新增學生
+                        </button>
+                    </div>
+                </header>
+                <div class="capture-container">
+                    <div class="camera-section">
+                        <div class="camera-wrapper">
+                            <video id="videoPreview" autoplay playsinline></video>
+                            <canvas id="captureCanvas" style="display: none;"></canvas>
+                            <div class="camera-overlay" id="cameraOverlay">
+                                <div class="focus-guide"></div>
+                            </div>
+                            <div class="camera-status" id="cameraStatus">
+                                <span class="status-dot"></span>
+                                <span>相機未啟動</span>
+                            </div>
+                        </div>
+                        <div class="camera-controls">
+                            <button class="btn btn-icon" id="startCameraBtn" onclick="camera.start()">
+                                <span>🎥</span>
+                                <span>啟動相機</span>
+                            </button>
+                            <button class="btn btn-capture" id="captureBtn" onclick="camera.capture()" disabled>
+                                <span class="capture-ring"></span>
+                            </button>
+                            <button class="btn btn-icon" id="stopCameraBtn" onclick="camera.stop()" disabled>
+                                <span>⏹️</span>
+                                <span>停止相機</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="preview-section">
+                        <h3>已拍攝圖片</h3>
+                        <div class="upload-section">
+                            <input type="file" id="imageUpload" accept="image/*" multiple style="display: none;"
+                                onchange="app.handleImageUpload(event)">
+                            <button class="btn btn-secondary" onclick="document.getElementById('imageUpload').click()">
+                                <span>📁</span> 上傳圖片
+                            </button>
+                        </div>
+                        <div class="captured-gallery" id="capturedGallery">
+                            <div class="empty-state small">
+                                <span class="empty-icon">🖼️</span>
+                                <p>已拍攝或上傳的圖片將顯示於此</p>
+                            </div>
+                        </div>
+                        <div class="preview-actions">
+                            <button class="btn btn-primary" id="processOcrBtn" onclick="app.processAllCaptures()"
+                                disabled>
+                                <span>🔍</span> OCR 文字識別
+                            </button>
+                            <button class="btn btn-secondary" id="clearCapturesBtn" onclick="app.clearCaptures()"
+                                disabled>
+                                <span>🗑️</span> 清除全部
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 檢閱與編輯 -->
+            <section id="reviewView" class="view">
+                <header class="view-header">
+                    <h1>檢閱與編輯結果</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="app.reprocessCurrent()">
+                            <span>🔄</span> 重新處理
+                        </button>
+                    </div>
+                </header>
+                <div class="review-container">
+                    <div class="image-preview-panel">
+                        <h3>原始圖片</h3>
+                        <div class="image-viewer" id="imageViewer">
+                            <div class="empty-state">
+                                <span class="empty-icon">🖼️</span>
+                                <p>選擇結果以預覽</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="results-panel">
+                        <h3>文字識別結果</h3>
+                        <div class="results-list" id="ocrResultsList">
+                            <div class="empty-state">
+                                <span class="empty-icon">📝</span>
+                                <p>處理拍攝圖片以查看結果</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="edit-panel">
+                        <h3>編輯文字</h3>
+                        <div class="edit-controls">
+                            <div class="form-group">
+                                <label for="studentNameEdit">學生姓名</label>
+                                <input type="text" id="studentNameEdit" class="text-input"
+                                    placeholder="輸入學生姓名">
+                            </div>
+                            <div class="form-group">
+                                <label for="extractedTextEdit">識別文字</label>
+                                <textarea id="extractedTextEdit" class="text-area"
+                                    placeholder="文字識別結果將顯示於此..." rows="10"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="confidenceScore">信心分數</label>
+                                <div class="confidence-bar">
+                                    <div class="confidence-fill" id="confidenceFill" style="width: 0%"></div>
+                                    <span class="confidence-text" id="confidenceText">0%</span>
+                                </div>
+                            </div>
+                            <div class="edit-actions">
+                                <button class="btn btn-primary" onclick="app.saveCurrentEdit()">
+                                    <span>💾</span> 儲存
+                                </button>
+                                <button class="btn btn-accent" onclick="app.markCurrentResult()">
+                                    <span>⭐</span> AI 批改
+                                </button>
+                                <button class="btn btn-danger" onclick="app.deleteCurrentResult()">
+                                    <span>🗑️</span> 刪除
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 匯出 -->
+            <section id="exportView" class="view">
+                <header class="view-header">
+                    <h1>匯出至 Excel</h1>
+                </header>
+                <div class="export-container">
+                    <div class="export-options">
+                        <h3>匯出設定</h3>
+                        <div class="form-group">
+                            <label for="exportFormat">檔案格式</label>
+                            <select id="exportFormat" class="select-input">
+                                <option value="xlsx">Excel (.xlsx)</option>
+                                <option value="csv">CSV (.csv)</option>
+                                <option value="json">JSON (.json)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="exportFileName">檔案名稱</label>
+                            <input type="text" id="exportFileName" class="text-input" placeholder="作業結果">
+                        </div>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="includeTimestamp" checked>
+                                <span>檔名包含時間戳記</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="includeConfidence" checked>
+                                <span>包含信心分數</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="includeImages">
+                                <span>包含圖片參照</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="export-preview">
+                        <h3>預覽資料</h3>
+                        <div class="table-wrapper">
+                            <table class="data-table" id="exportPreviewTable">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>學生姓名</th>
+                                        <th>識別文字</th>
+                                        <th>信心度</th>
+                                        <th>時間</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="exportPreviewBody">
+                                    <tr>
+                                        <td colspan="5" class="empty-cell">無資料可匯出</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="export-actions">
+                        <button class="btn btn-primary btn-large" onclick="excel.exportData()">
+                            <span>📊</span> 匯出摘要
+                        </button>
+                        <button class="btn btn-accent btn-large" onclick="excel.exportMarkingResults()">
+                            <span>📝</span> 匯出詳細答案
+                        </button>
+                        <button class="btn btn-secondary" onclick="app.clearAllData()">
+                            <span>🗑️</span> 清除所有資料
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 學生管理 -->
+            <section id="studentsView" class="view">
+                <header class="view-header">
+                    <h1>管理學生</h1>
+                    <button class="btn btn-primary" onclick="app.showAddStudentModal()">
+                        <span>➕</span> 新增學生
+                    </button>
+                </header>
+                <div class="students-container">
+                    <div class="search-bar">
+                        <input type="text" id="studentSearch" class="text-input" placeholder="搜尋學生...">
+                    </div>
+                    <div class="students-grid" id="studentsGrid">
+                        <div class="empty-state">
+                            <span class="empty-icon">👥</span>
+                            <p>尚無學生。點擊「新增學生」開始。</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 設定 -->
+            <section id="settingsView" class="view">
+                <header class="view-header">
+                    <h1>設定</h1>
+                </header>
+                <div class="settings-container">
+                    <div class="settings-section">
+                        <h3>相機設定</h3>
+                        <div class="form-group">
+                            <label for="cameraSelect">相機裝置</label>
+                            <select id="cameraSelect" class="select-input">
+                                <option value="">選擇相機...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="resolution">解析度</label>
+                            <select id="resolution" class="select-input">
+                                <option value="1920x1080">1920 x 1080（全高清）</option>
+                                <option value="1280x720" selected>1280 x 720（高清）</option>
+                                <option value="640x480">640 x 480（標清）</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h3>OCR 設定</h3>
+                        <div class="form-group">
+                            <label for="geminiApiKey">AI API 金鑰（ChatAI/OpenAI）</label>
+                            <input type="password" id="geminiApiKey" class="text-input"
+                                placeholder="輸入您的 API 金鑰（sk-...）">
+                            <small class="form-hint">使用 <a href="https://www.chataiapi.com"
+                                    target="_blank">chataiapi.com</a> 的 GPT-4o Vision</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="ocrLanguage">備用語言（Tesseract.js）</label>
+                            <select id="ocrLanguage" class="select-input">
+                                <option value="eng">英文</option>
+                                <option value="chi_sim">中文（簡體）</option>
+                                <option value="chi_tra">中文（繁體）</option>
+                                <option value="jpn">日文</option>
+                                <option value="kor">韓文</option>
+                            </select>
+                        </div>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="autoEnhance" checked>
+                                <span>OCR 前自動增強圖片</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h3>資料管理</h3>
+                        <div class="settings-actions">
+                            <button class="btn btn-secondary" onclick="storage.exportAllData()">
+                                <span>💾</span> 備份所有資料
+                            </button>
+                            <button class="btn btn-secondary" onclick="storage.importData()">
+                                <span>📂</span> 還原資料
+                            </button>
+                            <button class="btn btn-danger" onclick="storage.clearAllData()">
+                                <span>⚠️</span> 清除所有資料
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 新增學生 Modal -->
+    <div class="modal" id="addStudentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>新增學生</h2>
+                <button class="modal-close" onclick="app.closeModal('addStudentModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="newStudentName">學生姓名 *</label>
+                    <input type="text" id="newStudentName" class="text-input" placeholder="輸入全名">
+                </div>
+                <div class="form-group">
+                    <label for="newStudentId">學號</label>
+                    <input type="text" id="newStudentId" class="text-input" placeholder="輸入學號">
+                </div>
+                <div class="form-group">
+                    <label for="newStudentClass">班別</label>
+                    <input type="text" id="newStudentClass" class="text-input" placeholder="例如：五年A班">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closeModal('addStudentModal')">取消</button>
+                <button class="btn btn-primary" onclick="app.addStudent()">新增學生</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增課節 Modal -->
+    <div class="modal" id="newSessionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>開始新課節</h2>
+                <button class="modal-close" onclick="app.closeModal('newSessionModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="sessionName">課節名稱 *</label>
+                    <input type="text" id="sessionName" class="text-input" placeholder="例如：數學測驗 - 2月9日">
+                </div>
+                <div class="form-group">
+                    <label for="sessionSubject">科目</label>
+                    <input type="text" id="sessionSubject" class="text-input" placeholder="例如：數學">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closeModal('newSessionModal')">取消</button>
+                <button class="btn btn-primary" onclick="app.createSession()">開始課節</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 處理中 Modal -->
+    <div class="modal" id="processingModal">
+        <div class="modal-content modal-small">
+            <div class="processing-content">
+                <div class="spinner"></div>
+                <h3>處理中...</h3>
+                <p id="processingStatus">初始化文字識別引擎...</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="processingProgress"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示通知 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/camera.js"></script>
+    <script src="js/ocr.js"></script>
+    <script src="js/excel.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
